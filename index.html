@@ -1,2 +1,286 @@
-# Gamezone
-✨ Features 🎯 Explore popular PC and mobile games. 💻 Check minimum and recommended PC requirements. 📱 View Android and iOS compatibility information. 💾 Find out how much storage each game needs. ⚖️ Compare different games side by side. 🔍 Search and filter your favourite games. 📱 Fully responsive and mobile-friendly.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="GameZone - PC and mobile games, requirements, storage and comparisons.">
+<title>GameZone | Gaming Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b12;color:white;font-family:Arial}
+header{background:#111a29;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+.logo{font-size:27px;font-weight:bold;color:#35d9ff}
+nav a{color:white;text-decoration:none;margin:8px}
+.hero{text-align:center;padding:65px 15px;background:linear-gradient(130deg,#101d35,#142a39)}
+.hero h1{font-size:40px}
+.hero span{color:#35d9ff}
+button{background:#20bce5;color:#061018;border:0;padding:12px 18px;border-radius:7px;font-weight:bold;cursor:pointer}
+input,select{background:#111a28;color:white;padding:14px;border:1px solid #394d67;border-radius:7px}
+.search{display:block;width:90%;max-width:550px;margin:25px auto}
+section{padding:30px 6%}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:#121b2a;border:1px solid #25364c;border-radius:12px;padding:17px}
+.card h3{font-size:20px}
+.card p{color:#bbc5d4;font-size:14px;line-height:1.5}
+.game-icon{font-size:45px;background:#19334a;padding:20px;text-align:center;border-radius:8px}
+.tag{color:#65dcff}
+.compare{background:#111a28;padding:20px;border-radius:12px}
+select{margin:7px;max-width:100%}
+#result{overflow-x:auto;margin-top:20px}
+table{border-collapse:collapse;width:100%;min-width:400px}
+td,th{border:1px solid #394d67;padding:10px;text-align:left}
+footer{text-align:center;padding:30px;background:#111a29;color:#aaa}
+@media(max-width:600px){.hero h1{font-size:30px}nav{width:100%}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🎮 GameZone</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#games">Games</a>
+<a href="#compare">Compare</a>
+<a href="#about">About</a>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<h1>WELCOME TO <span>GAMEZONE</span></h1>
+<p>Your ultimate destination for PC and mobile gaming.</p>
+<p>Discover games. Check requirements. Compare games.</p>
+<a href="#games"><button>EXPLORE GAMES →</button></a>
+</div>
+
+<input class="search" id="search" placeholder="🔍 Search games..." oninput="showGames()">
+
+<section id="games">
+<h2>🔥 Popular Games</h2>
+<div class="games" id="gameList"></div>
+</section>
+
+<section id="compare">
+<h2>⚔️ Compare Games</h2>
+<div class="compare">
+<p>Choose two games:</p>
+<select id="game1"></select>
+<select id="game2"></select>
+<br><br>
+<button onclick="compareGames()">COMPARE NOW</button>
+<div id="result"></div>
+</div>
+</section>
+
+<section id="about">
+<h2>About GameZone</h2>
+<p>GameZone helps gamers discover popular games, check approximate system requirements and storage, and compare games before downloading.</p>
+</section>
+
+<footer>
+<p>🎮 GameZone | Created by Garv Rana</p>
+<p>© 2026 GameZone. All rights reserved.</p>
+<p>Game specifications are approximate and may change.</p>
+</footer>
+
+<script>
+const games=[
+["GTA V","🚗","PC","105 GB","8 GB","GTX 1630","Intel Core i5","Action"],
+["Minecraft","⛏️","PC / Mobile","2 GB+","4 GB","Integrated Graphics","Intel Core i3","Sandbox"],
+["Valorant","🎯","PC","35 GB","4 GB","Intel HD 4000","Intel Core 2 Duo","FPS"],
+["Fortnite","🏆","PC / Console","30 GB+","8 GB","GTX 960","Intel Core i5","Battle Royale"],
+["PUBG Battlegrounds","🔫","PC","40 GB","8 GB","GTX 960","Intel Core i5","Battle Royale"],
+["Call of Duty Warzone","💥","PC / Console","125 GB+","16 GB","GTX 970","Intel Core i5","FPS"],
+["Free Fire","🔥","Mobile","1.5 GB+","2 GB","Compatible mobile GPU","Android processor","Battle Royale"],
+["BGMI","🎮","Mobile","3 GB+","4 GB","Adreno 618 or equivalent","Snapdragon 675 or equivalent","Battle Royale"],
+["Roblox","🧱","PC / Mobile","2 GB+","4 GB","DirectX 10 compatible","Modern processor","Sandbox"],
+["Forza Horizon 5","🏎️","PC / Xbox","110 GB","8 GB","GTX 970","Intel Core i5","Racing"],
+["Elden Ring","⚔️","PC / Console","60 GB","12 GB","GTX 1060","Intel Core i5-8400","RPG"],
+["Red Dead Redemption 2","🤠","PC / Console","150 GB","12 GB","GTX 1060","Intel Core i5-2500K","Adventure"],
+["Apex Legends","🚀","PC / Console","75 GB+","8 GB","GTX 950","Intel Core i3-6300","Battle Royale"],
+["Genshin Impact","✨","PC / Mobile","30 GB+","8 GB","GTX 1050","Intel Core i5","RPG"],
+["Counter-Strike 2","💣","PC","85 GB","8 GB","DirectX 11 GPU","4 CPU threads","FPS"],
+["Among Us","👨‍🚀","PC / Mobile","1 GB","1 GB","Integrated Graphics","Modern processor","Casual"]
+];
+
+function showGames(){
+let q=document.getElementById("search").value.toLowerCase();
+let filtered=games.filter(g=>g.join(" ").toLowerCase().includes(q));
+document.getElementById("gameList").innerHTML=filtered.map(g=>`
+<div class="card">
+<div class="game-icon">${g[1]}</div>
+<h3>${g[0]}</h3>
+<span class="tag">${g[7]}</span>
+<p>🖥️ Platform: ${g[2]}</p>
+<p>💾 Storage: ${g[3]}</p>
+<p>🧠 RAM: ${g[4]}</p>
+<p>🎮 Graphics: ${g[5]}</p>
+<p>⚙️ Processor: ${g[6]}</p>
+</div>`).join("")||"<p>No games found.</p>";
+}
+
+function fillSelects(){
+["game1","game2"].forEach(id=>{
+document.getElementById(id).innerHTML=games.map((g,i)=>
+`<option value="${i}">${g[0]}</option>`).join("");
+});
+document.getElementById("game2").selectedIndex=1;
+}
+
+function compareGames(){
+let a=games[document.getElementById("game1").value];
+let b=games[document.getElementById("game2").value];
+let labels=["Platform","Storage","RAM","Graphics","Processor"];
+document.getElementById("result").innerHTML=`
+<h3>${a[0]} VS ${b[0]}</h3>
+<table>
+<tr><th>Specification</th><th>${a[0]}</th><th>${b[0]}</th></tr>
+${[2,3,4,5,6].map((n,i)=>`<tr><td>${labels[i]}</td><td>${a[n]}</td><td>${b[n]}</td></tr>`).join("")}
+</table>`;
+}
+showGames();
+fillSelects();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="GameZone - PC and mobile games, requirements, storage and comparisons.">
+<title>GameZone | Gaming Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b12;color:white;font-family:Arial}
+header{background:#111a29;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+.logo{font-size:27px;font-weight:bold;color:#35d9ff}
+nav a{color:white;text-decoration:none;margin:8px}
+.hero{text-align:center;padding:65px 15px;background:linear-gradient(130deg,#101d35,#142a39)}
+.hero h1{font-size:40px}
+.hero span{color:#35d9ff}
+button{background:#20bce5;color:#061018;border:0;padding:12px 18px;border-radius:7px;font-weight:bold;cursor:pointer}
+input,select{background:#111a28;color:white;padding:14px;border:1px solid #394d67;border-radius:7px}
+.search{display:block;width:90%;max-width:550px;margin:25px auto}
+section{padding:30px 6%}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:#121b2a;border:1px solid #25364c;border-radius:12px;padding:17px}
+.card h3{font-size:20px}
+.card p{color:#bbc5d4;font-size:14px;line-height:1.5}
+.game-icon{font-size:45px;background:#19334a;padding:20px;text-align:center;border-radius:8px}
+.tag{color:#65dcff}
+.compare{background:#111a28;padding:20px;border-radius:12px}
+select{margin:7px;max-width:100%}
+#result{overflow-x:auto;margin-top:20px}
+table{border-collapse:collapse;width:100%;min-width:400px}
+td,th{border:1px solid #394d67;padding:10px;text-align:left}
+footer{text-align:center;padding:30px;background:#111a29;color:#aaa}
+@media(max-width:600px){.hero h1{font-size:30px}nav{width:100%}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🎮 GameZone</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#games">Games</a>
+<a href="#compare">Compare</a>
+<a href="#about">About</a>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<h1>WELCOME TO <span>GAMEZONE</span></h1>
+<p>Your ultimate destination for PC and mobile gaming.</p>
+<p>Discover games. Check requirements. Compare games.</p>
+<a href="#games"><button>EXPLORE GAMES →</button></a>
+</div>
+
+<input class="search" id="search" placeholder="🔍 Search games..." oninput="showGames()">
+
+<section id="games">
+<h2>🔥 Popular Games</h2>
+<div class="games" id="gameList"></div>
+</section>
+
+<section id="compare">
+<h2>⚔️ Compare Games</h2>
+<div class="compare">
+<p>Choose two games:</p>
+<select id="game1"></select>
+<select id="game2"></select>
+<br><br>
+<button onclick="compareGames()">COMPARE NOW</button>
+<div id="result"></div>
+</div>
+</section>
+
+<section id="about">
+<h2>About GameZone</h2>
+<p>GameZone helps gamers discover popular games, check approximate system requirements and storage, and compare games before downloading.</p>
+</section>
+
+<footer>
+<p>🎮 GameZone | Created by Garv Rana</p>
+<p>© 2026 GameZone. All rights reserved.</p>
+<p>Game specifications are approximate and may change.</p>
+</footer>
+
+<script>
+const games=[
+["GTA V","🚗","PC","105 GB","8 GB","GTX 1630","Intel Core i5","Action"],
+["Minecraft","⛏️","PC / Mobile","2 GB+","4 GB","Integrated Graphics","Intel Core i3","Sandbox"],
+["Valorant","🎯","PC","35 GB","4 GB","Intel HD 4000","Intel Core 2 Duo","FPS"],
+["Fortnite","🏆","PC / Console","30 GB+","8 GB","GTX 960","Intel Core i5","Battle Royale"],
+["PUBG Battlegrounds","🔫","PC","40 GB","8 GB","GTX 960","Intel Core i5","Battle Royale"],
+["Call of Duty Warzone","💥","PC / Console","125 GB+","16 GB","GTX 970","Intel Core i5","FPS"],
+["Free Fire","🔥","Mobile","1.5 GB+","2 GB","Compatible mobile GPU","Android processor","Battle Royale"],
+["BGMI","🎮","Mobile","3 GB+","4 GB","Adreno 618 or equivalent","Snapdragon 675 or equivalent","Battle Royale"],
+["Roblox","🧱","PC / Mobile","2 GB+","4 GB","DirectX 10 compatible","Modern processor","Sandbox"],
+["Forza Horizon 5","🏎️","PC / Xbox","110 GB","8 GB","GTX 970","Intel Core i5","Racing"],
+["Elden Ring","⚔️","PC / Console","60 GB","12 GB","GTX 1060","Intel Core i5-8400","RPG"],
+["Red Dead Redemption 2","🤠","PC / Console","150 GB","12 GB","GTX 1060","Intel Core i5-2500K","Adventure"],
+["Apex Legends","🚀","PC / Console","75 GB+","8 GB","GTX 950","Intel Core i3-6300","Battle Royale"],
+["Genshin Impact","✨","PC / Mobile","30 GB+","8 GB","GTX 1050","Intel Core i5","RPG"],
+["Counter-Strike 2","💣","PC","85 GB","8 GB","DirectX 11 GPU","4 CPU threads","FPS"],
+["Among Us","👨‍🚀","PC / Mobile","1 GB","1 GB","Integrated Graphics","Modern processor","Casual"]
+];
+
+function showGames(){
+let q=document.getElementById("search").value.toLowerCase();
+let filtered=games.filter(g=>g.join(" ").toLowerCase().includes(q));
+document.getElementById("gameList").innerHTML=filtered.map(g=>`
+<div class="card">
+<div class="game-icon">${g[1]}</div>
+<h3>${g[0]}</h3>
+<span class="tag">${g[7]}</span>
+<p>🖥️ Platform: ${g[2]}</p>
+<p>💾 Storage: ${g[3]}</p>
+<p>🧠 RAM: ${g[4]}</p>
+<p>🎮 Graphics: ${g[5]}</p>
+<p>⚙️ Processor: ${g[6]}</p>
+</div>`).join("")||"<p>No games found.</p>";
+}
+
+function fillSelects(){
+["game1","game2"].forEach(id=>{
+document.getElementById(id).innerHTML=games.map((g,i)=>
+`<option value="${i}">${g[0]}</option>`).join("");
+});
+document.getElementById("game2").selectedIndex=1;
+}
+
+function compareGames(){
+let a=games[document.getElementById("game1").value];
+let b=games[document.getElementById("game2").value];
+let labels=["Platform","Storage","RAM","Graphics","Processor"];
+document.getElementById("result").innerHTML=`
+<h3>${a[0]} VS ${b[0]}</h3>
+<table>
+<tr><th>Specification</th><th>${a[0]}</th><th>${b[0]}</th></tr>
+${[2,3,4,5,6].map((n,i)=>`<tr><td>${labels[i]}</td><td>${a[n]}</td><td>${b[n]}</td></tr>`).join("")}
+</table>`;
+}
+showGames();
+fillSelects();
+</script>
+</body>
+</html>
